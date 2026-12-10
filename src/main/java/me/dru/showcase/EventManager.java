@@ -102,6 +102,10 @@ public class EventManager implements Listener {
 		if(!e.isCancelled()&&Showcase.isShowcase(e.getBlock().getLocation())) {
 			Material type = e.getBlock().getType();
 			Showcase showcase = Showcase.get(e.getBlock().getLocation());
+			if(showcase.isShowcase()&&!showcase.isLoaded()) {
+				e.setCancelled(true);
+				return;
+			}
 			Showcase.addPlacedAmountOnChunk(e.getBlock().getChunk(), -1);
 			showcase.despawn();
 			
@@ -126,6 +130,8 @@ public class EventManager implements Listener {
 			if((coreProtect.isInspecting(e.getPlayer())))
 				return;
 			Showcase showcase = Showcase.get(e.getClickedBlock().getLocation());
+			if(!showcase.isLoaded())
+				return;
 			
 			boolean isPreview = !e.getPlayer().isSneaking()||!e.getPlayer().hasPermission("modernshowcase.edit");
 			if(isPreview) {
@@ -155,26 +161,26 @@ public class EventManager implements Listener {
 
 	
 
-	@EventHandler(priority = EventPriority.LOWEST)
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onEntityExplode(EntityExplodeEvent e) { 
 		for(Block b : e.blockList())
 			Showcase.get(b.getLocation()).despawn();	
 	}
 	
-	@EventHandler(priority = EventPriority.LOWEST)
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onBlockExplode(BlockExplodeEvent e) { 
 		for(Block b : e.blockList())
 			Showcase.get(b.getLocation()).despawn();	
 	}
 	
-	@EventHandler
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onPistonExtend(BlockPistonExtendEvent e) {
 		for(Block b : e.getBlocks()) {
 			Showcase.get(b.getLocation()).despawn();
 		}
 	}
 	
-	@EventHandler
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onPistonRetract(BlockPistonRetractEvent e) {
 		for(Block b : e.getBlocks()) {
 			Showcase.get(b.getLocation()).despawn();

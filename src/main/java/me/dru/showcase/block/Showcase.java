@@ -68,8 +68,11 @@ public class Showcase {
 					old.remove();
 					setSize(Math.max(1, con.get(spacedKey(block,"size"), PersistentDataType.INTEGER)));
 					setRotation(con.get(spacedKey(block,"rotX"), PersistentDataType.FLOAT), con.get(spacedKey(block,"rotY"), PersistentDataType.FLOAT));	
-				} else 
-					despawn();
+				} else {
+					if(block.getChunk().isEntitiesLoaded())
+						despawn();
+					return;
+				}
 				
 				//con.remove(spacedKey(block.getLocation()));
 			}
@@ -80,7 +83,8 @@ public class Showcase {
 			if(con.has(holderKey,PersistentDataType.STRING)) {
 				holder = (ItemDisplay)Bukkit.getEntity(UUID.fromString(con.get(holderKey, PersistentDataType.STRING)));
 				if(holder==null) {
-					despawn();
+					if(block.getChunk().isEntitiesLoaded())
+						despawn();
 					return;
 				}
 			}
@@ -120,6 +124,10 @@ public class Showcase {
 
 	public boolean isShowcase() {
 		return isShowcase(block.getLocation());
+	}
+
+	public boolean isLoaded() {
+		return holder!=null;
 	}
 	
 	public static boolean isShowcase(Block b) {
