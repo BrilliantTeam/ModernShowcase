@@ -44,6 +44,7 @@ public class Showcase {
 	private float yRotation, yOffest;
 	private float zRotation, zOffest;
 	private float autoRotateSpeed;
+	private float spin;
 	private boolean canPreview = true;
 	private ItemDisplay holder;
 	public final static HashMap<Block,Showcase> rotatesInstance = new HashMap<>();
@@ -106,7 +107,8 @@ public class Showcase {
 			if(con.has(spacedKey(block,"auto_rotate"),PersistentDataType.FLOAT))
 				autoRotateSpeed = con.get(spacedKey(block,"auto_rotate"), PersistentDataType.FLOAT);
 			tryRegisterMotion();
-			
+			if(holder.getLocation().getPitch()!=0F)
+				setRotation(xRotation, yRotation);
 			
 		}
 			
@@ -314,13 +316,9 @@ public class Showcase {
 		ItemDisplay item = getItemHolder();
 		Location loc = item.getLocation();
 		loc.setYaw(x);
-		loc.setPitch(y);
-		/*
-		getItemDisplays().forEach(display->{
-
-			ScheduleUtil.teleportAsync(display,loc);
-		});*/
+		loc.setPitch(0F);
 		ScheduleUtil.teleportAsync(item,loc);
+		updateTransformation();
 		PersistentDataContainer con = getDataContainer();
 		con.set(spacedKey(block,"rotX"), PersistentDataType.FLOAT, x);
 		con.set(spacedKey(block,"rotY"), PersistentDataType.FLOAT, y);
@@ -346,37 +344,22 @@ public class Showcase {
 
 	public void setXOffest(float x) {
 		PersistentDataContainer con = getDataContainer();
-		ItemDisplay item = getItemHolder();
 		xOffest = x;
-		
-		Transformation transfom = item.getTransformation();
-		Vector3f vec =  transfom.getTranslation();
-		vec.x = x;
-		item.setTransformation(transfom);
+		updateTransformation();
 		con.set(spacedKey(block,"posX"), PersistentDataType.FLOAT, x);
 	}
 
 	public void setYOffest(float y) {
 		PersistentDataContainer con = getDataContainer();
-		ItemDisplay item = getItemHolder();
 		yOffest = y;
-		
-		Transformation transfom = item.getTransformation();
-		Vector3f vec =  transfom.getTranslation();
-		vec.y = y;
-		item.setTransformation(transfom);
+		updateTransformation();
 		con.set(spacedKey(block,"posY"), PersistentDataType.FLOAT, y);
 	}
 
 	public void setZOffest(float z) {
 		PersistentDataContainer con = getDataContainer();
-		ItemDisplay item = getItemHolder();
 		zOffest = z;
-		
-		Transformation transfom = item.getTransformation();
-		Vector3f vec =  transfom.getTranslation();
-		vec.z = z;
-		item.setTransformation(transfom);
+		updateTransformation();
 		con.set(spacedKey(block,"posZ"), PersistentDataType.FLOAT, z);
 	}
 
@@ -414,9 +397,22 @@ public class Showcase {
 		default: case CENTER:
 			item.setBillboard(Billboard.FIXED);
 			break;
-		}	
-	
-		
+		}
+		updateTransformation();
+	}
+
+	public void setSpin(float spin) {
+		this.spin = spin;
+		updateTransformation();
+	}
+
+	private void updateTransformation() {
+		ItemDisplay item = getItemHolder();
+		Transformation transform = item.getTransformation();
+		float pitch = isFixedBillboard() ? (float)Math.toRadians(yRotation) : 0F;
+		transform.getLeftRotation().rotationX(pitch).rotateY(spin);
+		transform.getTranslation().set(xOffest, yOffest, zOffest).rotateX(pitch);
+		item.setTransformation(transform);
 	}
 	
 	public boolean isFixedBillboard() {
@@ -482,13 +478,10 @@ public class Showcase {
 	
 	public void setAutoRotateSpeed(float speed) {
 
-		ItemDisplay item = getItemHolder();
 		if(autoRotateSpeed==0&&speed!=0)
 			rotatesInstance.put(block, this); 
 		else if(speed==0) {
-			Transformation transfom = item.getTransformation();
-			transfom.getLeftRotation().set(new AxisAngle4f(0, new Vector3f(0, 1, 0)));
-			getItemHolder().setTransformation(transfom);
+			setSpin(0F);
 			rotatesInstance.remove(block);	
 		}
 		autoRotateSpeed = speed;

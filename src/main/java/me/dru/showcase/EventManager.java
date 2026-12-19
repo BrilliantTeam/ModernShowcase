@@ -12,7 +12,6 @@ import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event.Result;
 import org.bukkit.event.EventHandler;
@@ -39,9 +38,6 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.util.Transformation;
-import org.joml.AxisAngle4f;
-import org.joml.Vector3f;
 
 
 import me.dru.showcase.block.Showcase;
@@ -241,10 +237,7 @@ public class EventManager implements Listener {
 					int number = rotTimes/50;
 					display.setItemDisplay(number);
 				}
-				ItemDisplay item = display.getItemHolder();
-				Transformation transfom = item.getTransformation();
-				transfom.getLeftRotation().set(new AxisAngle4f( (float)Math.PI*rot*display.getAutoRotateSpeed(), new Vector3f(0, 1, 0)));
-				item.setTransformation(transfom);
+				display.setSpin((float)Math.PI*rot*display.getAutoRotateSpeed());
 				
 			});
 		});
